@@ -1,0 +1,16 @@
+# 批量导入地址示例文件
+# 复制下面的地址粘贴到"批量导入"文本框中测试
+
+# === ETH 地址示例 ===
+ETH主钱包,0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb
+ETH测试,0x1234567890123456789012345678901234567890
+
+# === SOL 地址示例 ===
+SOL主钱包,HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH
+SOL测试,5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d
+
+# === 不带名称的地址（会自动生成名称）===
+0xdAC17F958D2ee523a2206206994597C13D831ec7
+EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
+
+# 注意：以上是示例地址，请替换为你自己的实际地址

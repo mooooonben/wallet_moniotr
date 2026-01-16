@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solana DeFi 测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1b23;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #14F195;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #3a3b45;
+            border-radius: 8px;
+            background: #1a1b23;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: monospace;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #14F195;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #14F195;
+            color: #1a1b23;
+        }
+
+        .btn-secondary {
+            background: #3a3b45;
+            color: #e0e0e0;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: #2a2b35;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .result-header {
+            background: #3a3b45;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .protocol-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-kamino {
+            background: #14F195;
+            color: #1a1b23;
+        }
+
+        .badge-jupiter {
+            background: #C4A7E7;
+            color: #1a1b23;
+        }
+
+        .result-body {
+            padding: 20px;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .status-loading {
+            background: #3a3b45;
+            color: #9ca3af;
+        }
+
+        .status-success {
+            background: rgba(20, 241, 149, 0.1);
+            color: #14F195;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .json-output {
+            background: #1a1b23;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .position-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .position-table th,
+        .position-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #3a3b45;
+        }
+
+        .position-table th {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .value-positive {
+            color: #14F195;
+        }
+
+        .value-negative {
+            color: #ef4444;
+        }
+
+        .log-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .log-output {
+            background: #1a1b23;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 4px 0;
+            color: #9ca3af;
+        }
+
+        .log-item.success {
+            color: #14F195;
+        }
+
+        .log-item.error {
+            color: #ef4444;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #3a3b45;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .summary-card .label {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #14F195;
+        }
+
+        .api-hint {
+            background: #3a3b45;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .api-hint code {
+            background: #1a1b23;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Solana DeFi 测试页面</h1>
+
+        <div class="input-section">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Solana 钱包地址</label>
+                    <input type="text" id="walletAddress" placeholder="输入 Solana 地址..." value="FbbkfhPhf58PbJ8WEzYZrUsuyNYRTvFe7HgUMWT9uUPW">
+                </div>
+                <button class="btn btn-primary" id="queryBtn" onclick="queryAll()">🔍 查询所有协议</button>
+                <button class="btn btn-secondary" onclick="clearResults()">🗑️ 清空结果</button>
+            </div>
+
+            <div class="api-hint">
+                <strong>API 端点:</strong><br>
+                <code>POST /api/defi/position</code> - 查询单个协议<br>
+                <code>POST /api/defi/all</code> - 查询所有协议<br>
+                协议: <code>kamino</code>, <code>jupiter</code>
+            </div>
+        </div>
+
+        <!-- 汇总卡片 -->
+        <div class="summary-cards" id="summaryCards" style="display:none;">
+            <div class="summary-card">
+                <div class="label">SOL 余额</div>
+                <div class="value" id="solBalance">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Kamino 净值</div>
+                <div class="value" id="kaminoValue">$0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">Jupiter 价值</div>
+                <div class="value" id="jupiterValue">$0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总价值</div>
+                <div class="value" id="totalValue">$0</div>
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <!-- SOL 余额 -->
+            <div class="result-card">
+                <div class="result-header">
+                    <h3>💰 SOL 余额</h3>
+                    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="querySolBalance()">查询</button>
+                </div>
+                <div class="result-body">
+                    <div class="status status-loading" id="solStatus">等待查询...</div>
+                    <div class="section-title">原始响应</div>
+                    <div class="json-output" id="solResult">-</div>
+                </div>
+            </div>
+
+            <!-- Kamino -->
+            <div class="result-card">
+                <div class="result-header">
+                    <h3>🏦 Kamino <span class="protocol-badge badge-kamino">Lending</span></h3>
+                    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="queryKamino()">查询</button>
+                </div>
+                <div class="result-body">
+                    <div class="status status-loading" id="kaminoStatus">等待查询...</div>
+                    <div id="kaminoPositions"></div>
+                    <div class="section-title">原始响应</div>
+                    <div class="json-output" id="kaminoResult">-</div>
+                </div>
+            </div>
+
+            <!-- Jupiter -->
+            <div class="result-card">
+                <div class="result-header">
+                    <h3>🪐 Jupiter <span class="protocol-badge badge-jupiter">Staking</span></h3>
+                    <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="queryJupiter()">查询</button>
+                </div>
+                <div class="result-body">
+                    <div class="status status-loading" id="jupiterStatus">等待查询...</div>
+                    <div id="jupiterPositions"></div>
+                    <div class="section-title">原始响应</div>
+                    <div class="json-output" id="jupiterResult">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日志区域 -->
+        <div class="log-section">
+            <h3 style="margin-bottom:15px;">📋 查询日志</h3>
+            <div class="log-output" id="logOutput">等待操作...</div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logOutput = document.getElementById('logOutput');
+            const time = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : (type === 'success' ? 'success' : '');
+            logOutput.innerHTML += `<div class="log-item ${className}">[${time}] ${message}</div>`;
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        function getAddress() {
+            return document.getElementById('walletAddress').value.trim();
+        }
+
+        function clearResults() {
+            document.getElementById('solResult').textContent = '-';
+            document.getElementById('kaminoResult').textContent = '-';
+            document.getElementById('jupiterResult').textContent = '-';
+            document.getElementById('solStatus').className = 'status status-loading';
+            document.getElementById('solStatus').textContent = '等待查询...';
+            document.getElementById('kaminoStatus').className = 'status status-loading';
+            document.getElementById('kaminoStatus').textContent = '等待查询...';
+            document.getElementById('jupiterStatus').className = 'status status-loading';
+            document.getElementById('jupiterStatus').textContent = '等待查询...';
+            document.getElementById('kaminoPositions').innerHTML = '';
+            document.getElementById('jupiterPositions').innerHTML = '';
+            document.getElementById('summaryCards').style.display = 'none';
+            document.getElementById('logOutput').innerHTML = '已清空';
+        }
+
+        async function querySolBalance() {
+            const address = getAddress();
+            if (!address) {
+                alert('请输入钱包地址');
+                return;
+            }
+
+            log(`查询 SOL 余额: ${address.slice(0,8)}...`);
+            document.getElementById('solStatus').className = 'status status-loading';
+            document.getElementById('solStatus').textContent = '查询中...';
+
+            try {
+                const res = await fetch('/api/balance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chain: 'SOL', address })
+                });
+                const data = await res.json();
+
+                document.getElementById('solResult').textContent = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    document.getElementById('solStatus').className = 'status status-success';
+                    document.getElementById('solStatus').textContent = `✅ 余额: ${data.balance.toFixed(6)} SOL`;
+                    document.getElementById('solBalance').textContent = data.balance.toFixed(4);
+                    log(`SOL 余额: ${data.balance.toFixed(6)} SOL`, 'success');
+                } else {
+                    document.getElementById('solStatus').className = 'status status-error';
+                    document.getElementById('solStatus').textContent = `❌ 错误: ${data.error}`;
+                    log(`SOL 查询失败: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                document.getElementById('solStatus').className = 'status status-error';
+                document.getElementById('solStatus').textContent = `❌ 请求失败: ${e.message}`;
+                log(`请求异常: ${e.message}`, 'error');
+            }
+        }
+
+        async function queryKamino() {
+            const address = getAddress();
+            if (!address) {
+                alert('请输入钱包地址');
+                return;
+            }
+
+            log(`查询 Kamino 仓位: ${address.slice(0,8)}...`);
+            document.getElementById('kaminoStatus').className = 'status status-loading';
+            document.getElementById('kaminoStatus').textContent = '查询中...';
+
+            try {
+                const res = await fetch('/api/defi/position', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chain: 'SOL', address, protocol: 'kamino' })
+                });
+                const data = await res.json();
+
+                document.getElementById('kaminoResult').textContent = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    const supplies = data.positions?.supplies || [];
+                    const borrows = data.positions?.borrows || [];
+                    const multiply = data.positions?.multiply || [];
+                    const netWorth = data.net_worth_usd || 0;
+                    const multiplyValue = data.total_multiply_usd || 0;
+
+                    document.getElementById('kaminoStatus').className = 'status status-success';
+                    document.getElementById('kaminoStatus').textContent = `✅ 存款: ${supplies.length} | 借款: ${borrows.length} | Multiply: ${multiply.length} | 净值: $${netWorth.toLocaleString()}`;
+                    document.getElementById('kaminoValue').textContent = `$${netWorth.toLocaleString()}`;
+
+                    // 渲染仓位表格
+                    let posHtml = '';
+                    if (supplies.length > 0) {
+                        posHtml += `<div class="section-title" style="color:#14F195;">📥 存款</div>
+                            <table class="position-table">
+                                <tr><th>资产</th><th>数量</th><th>价值</th></tr>
+                                ${supplies.map(s => `<tr><td>${s.asset}</td><td>${s.amount.toFixed(4)}</td><td class="value-positive">$${(s.value_usd||0).toLocaleString()}</td></tr>`).join('')}
+                            </table>`;
+                    }
+                    if (borrows.length > 0) {
+                        posHtml += `<div class="section-title" style="color:#ef4444;margin-top:15px;">📤 借款</div>
+                            <table class="position-table">
+                                <tr><th>资产</th><th>数量</th><th>价值</th></tr>
+                                ${borrows.map(b => `<tr><td>${b.asset}</td><td>${b.amount.toFixed(4)}</td><td class="value-negative">$${(b.value_usd||0).toLocaleString()}</td></tr>`).join('')}
+                            </table>`;
+                    }
+                    
+                    // Multiply 仓位
+                    if (multiply.length > 0) {
+                        posHtml += `<div class="section-title" style="color:#C4A7E7;margin-top:15px;">🔄 Multiply 仓位</div>
+                            <table class="position-table">
+                                <tr><th>NFT</th><th>类型</th><th>状态</th></tr>
+                                ${multiply.map(m => `<tr>
+                                    <td><code style="font-size:0.8rem;color:#14F195;">${m.nft_mint.slice(0,8)}...</code></td>
+                                    <td>${m.type || 'multiply'}</td>
+                                    <td>${m.note || '需要 API Key 获取详情'}</td>
+                                </tr>`).join('')}
+                            </table>`;
+                        posHtml += `<p style="color:#9ca3af;font-size:0.8rem;margin-top:10px;">💡 完整仓位数据需要 Kamino API Key</p>`;
+                    }
+                    
+                    document.getElementById('kaminoPositions').innerHTML = posHtml;
+
+                    log(`Kamino: 存款 ${supplies.length}, 借款 ${borrows.length}, Multiply ${multiply.length}, 净值 $${netWorth}`, 'success');
+                } else {
+                    document.getElementById('kaminoStatus').className = 'status status-error';
+                    document.getElementById('kaminoStatus').textContent = `❌ 错误: ${data.error}`;
+                    log(`Kamino 查询失败: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                document.getElementById('kaminoStatus').className = 'status status-error';
+                document.getElementById('kaminoStatus').textContent = `❌ 请求失败: ${e.message}`;
+                log(`请求异常: ${e.message}`, 'error');
+            }
+        }
+
+        async function queryJupiter() {
+            const address = getAddress();
+            if (!address) {
+                alert('请输入钱包地址');
+                return;
+            }
+
+            log(`查询 Jupiter 仓位: ${address.slice(0,8)}...`);
+            document.getElementById('jupiterStatus').className = 'status status-loading';
+            document.getElementById('jupiterStatus').textContent = '查询中...';
+
+            try {
+                const res = await fetch('/api/defi/position', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chain: 'SOL', address, protocol: 'jupiter' })
+                });
+                const data = await res.json();
+
+                document.getElementById('jupiterResult').textContent = JSON.stringify(data, null, 2);
+
+                if (data.success) {
+                    const positions = data.positions || {};
+                    const totalValue = data.total_value_usd || 0;
+
+                    document.getElementById('jupiterStatus').className = 'status status-success';
+                    document.getElementById('jupiterStatus').textContent = `✅ 总价值: $${totalValue.toLocaleString()}`;
+                    document.getElementById('jupiterValue').textContent = `$${totalValue.toLocaleString()}`;
+
+                    // 渲染仓位
+                    let posHtml = '<table class="position-table"><tr><th>代币</th><th>数量</th><th>价值</th></tr>';
+                    if (positions.jupSOL) {
+                        posHtml += `<tr><td>jupSOL</td><td>${positions.jupSOL.balance.toFixed(4)}</td><td class="value-positive">$${(positions.jupSOL.value_usd||0).toLocaleString()}</td></tr>`;
+                    }
+                    if (positions.JLP) {
+                        posHtml += `<tr><td>JLP</td><td>${positions.JLP.balance.toFixed(4)}</td><td class="value-positive">$${(positions.JLP.value_usd||0).toLocaleString()}</td></tr>`;
+                    }
+                    if (positions.JUP) {
+                        posHtml += `<tr><td>JUP</td><td>${positions.JUP.balance.toFixed(4)}</td><td class="value-positive">$${(positions.JUP.value_usd||0).toLocaleString()}</td></tr>`;
+                    }
+                    posHtml += '</table>';
+
+                    if (positions.jupSOL || positions.JLP || positions.JUP) {
+                        document.getElementById('jupiterPositions').innerHTML = posHtml;
+                    }
+
+                    // Multiply 仓位
+                    const multiply = positions.multiply || [];
+                    if (multiply.length > 0) {
+                        let multiplyHtml = '<div class="section-title" style="margin-top:15px;color:#C4A7E7;">🔄 Multiply 仓位</div>';
+                        
+                        multiply.forEach(m => {
+                            const nftShort = m.nft_mint ? m.nft_mint.slice(0,8) + '...' : 'N/A';
+                            const viewUrl = m.view_url || `https://jup.ag/lend/multiply/4/nfts/${m.nft_mint}`;
+                            const explorerUrl = m.explorer_url || `https://solscan.io/token/${m.nft_mint}`;
+                            
+                            // 仓位卡片
+                            multiplyHtml += `<div style="margin-top:15px;padding:15px;background:#3a3b45;border-radius:8px;border:1px solid #4a4b55;">`;
+                            
+                            // 标题和链接
+                            multiplyHtml += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">`;
+                            multiplyHtml += `<div><strong style="color:#C4A7E7;">${m.collateral_asset || 'JupSOL'}/${m.debt_asset || 'SOL'}</strong>`;
+                            if (m.position_id) multiplyHtml += ` #${m.position_id}`;
+                            multiplyHtml += `</div>`;
+                            multiplyHtml += `<div>`;
+                            multiplyHtml += `<a href="${viewUrl}" target="_blank" style="color:#14F195;margin-right:10px;text-decoration:none;font-size:0.9rem;">查看仓位</a>`;
+                            multiplyHtml += `<a href="${explorerUrl}" target="_blank" style="color:#9ca3af;text-decoration:none;font-size:0.9rem;">区块链</a>`;
+                            multiplyHtml += `</div></div>`;
+                            
+                            // 关键指标
+                            const netValue = m.net_value_usd || m.value_usd || 0;
+                            const collateralValue = m.collateral_value_usd || 0;
+                            const debtValue = m.debt_value_usd || 0;
+                            const multiplier = m.multiplier || 'N/A';
+                            const ltv = m.ltv || 'N/A';
+                            const healthFactor = m.health_factor || 'N/A';
+                            
+                            multiplyHtml += `<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:10px;margin-bottom:15px;">`;
+                            multiplyHtml += `<div><div style="color:#9ca3af;font-size:0.8rem;">净值</div><div style="color:#14F195;font-size:1.1rem;font-weight:bold;">$${netValue.toLocaleString(undefined, {maximumFractionDigits: 2})}</div></div>`;
+                            multiplyHtml += `<div><div style="color:#9ca3af;font-size:0.8rem;">杠杆倍数</div><div style="color:#C4A7E7;font-size:1.1rem;font-weight:bold;">${multiplier}${m.max_multiplier ? ` / ${m.max_multiplier}` : ''}x</div></div>`;
+                            multiplyHtml += `<div><div style="color:#9ca3af;font-size:0.8rem;">LTV</div><div style="color:#14F195;font-size:1.1rem;font-weight:bold;">${ltv}%</div></div>`;
+                            multiplyHtml += `<div><div style="color:#9ca3af;font-size:0.8rem;">健康度</div><div style="color:#14F195;font-size:1.1rem;font-weight:bold;">${healthFactor}%</div></div>`;
+                            multiplyHtml += `</div>`;
+                            
+                            // 抵押品和债务详情
+                            if (m.collateral_amount || m.debt_amount) {
+                                multiplyHtml += `<div style="margin-top:15px;padding-top:15px;border-top:1px solid #4a4b55;">`;
+                                multiplyHtml += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">`;
+                                
+                                // 抵押品
+                                multiplyHtml += `<div>`;
+                                multiplyHtml += `<div style="color:#14F195;font-size:0.9rem;margin-bottom:5px;">📥 抵押品</div>`;
+                                if (m.collateral_amount) {
+                                    multiplyHtml += `<div style="color:#e0e0e0;">${parseFloat(m.collateral_amount).toLocaleString(undefined, {maximumFractionDigits: 4})} ${m.collateral_asset || 'JupSOL'}</div>`;
+                                }
+                                if (collateralValue > 0) {
+                                    multiplyHtml += `<div style="color:#9ca3af;font-size:0.85rem;">$${collateralValue.toLocaleString(undefined, {maximumFractionDigits: 2})}</div>`;
+                                }
+                                multiplyHtml += `</div>`;
+                                
+                                // 债务
+                                multiplyHtml += `<div>`;
+                                multiplyHtml += `<div style="color:#ef4444;font-size:0.9rem;margin-bottom:5px;">📤 债务</div>`;
+                                if (m.debt_amount) {
+                                    multiplyHtml += `<div style="color:#e0e0e0;">${parseFloat(m.debt_amount).toLocaleString(undefined, {maximumFractionDigits: 4})} ${m.debt_asset || 'SOL'}</div>`;
+                                }
+                                if (debtValue > 0) {
+                                    multiplyHtml += `<div style="color:#9ca3af;font-size:0.85rem;">$${debtValue.toLocaleString(undefined, {maximumFractionDigits: 2})}</div>`;
+                                }
+                                multiplyHtml += `</div>`;
+                                
+                                multiplyHtml += `</div></div>`;
+                            }
+                            
+                            // APY信息
+                            if (m.final_apy || m.supply_apy || m.borrow_apy) {
+                                multiplyHtml += `<div style="margin-top:10px;padding-top:10px;border-top:1px solid #4a4b55;display:flex;gap:15px;font-size:0.85rem;">`;
+                                if (m.final_apy) multiplyHtml += `<div><span style="color:#9ca3af;">最终APY:</span> <span style="color:#14F195;">${m.final_apy}%</span></div>`;
+                                if (m.supply_apy) multiplyHtml += `<div><span style="color:#9ca3af;">供应APY:</span> <span style="color:#14F195;">${m.supply_apy}%</span></div>`;
+                                if (m.borrow_apy) multiplyHtml += `<div><span style="color:#9ca3af;">借款APY:</span> <span style="color:#ef4444;">${m.borrow_apy}%</span></div>`;
+                                multiplyHtml += `</div>`;
+                            }
+                            
+                            // 状态和警告
+                            if (m.status && m.status !== 'active') {
+                                const statusColor = m.status === 'Safe' ? '#14F195' : (m.status === 'At Risk' ? '#fbbf24' : '#ef4444');
+                                multiplyHtml += `<div style="margin-top:10px;padding:8px;background:${statusColor}20;border-radius:6px;border:1px solid ${statusColor}40;">`;
+                                multiplyHtml += `<div style="color:${statusColor};font-size:0.85rem;">状态: ${m.status}</div>`;
+                                if (m.liquidation_price) {
+                                    multiplyHtml += `<div style="color:#9ca3af;font-size:0.8rem;margin-top:5px;">清算价格: ${m.liquidation_price} ${m.debt_asset || 'SOL'}`;
+                                    if (m.liquidation_price_drop) {
+                                        multiplyHtml += ` (下跌 ${m.liquidation_price_drop})`;
+                                    }
+                                    multiplyHtml += `</div>`;
+                                }
+                                multiplyHtml += `</div>`;
+                            }
+                            
+                            // 如果没有详细数据,显示提示
+                            if (!m.collateral_amount && !m.debt_amount && !m.net_value_usd) {
+                                multiplyHtml += `<div style="margin-top:10px;padding:10px;background:#2a2b35;border-radius:6px;font-size:0.85rem;color:#9ca3af;">`;
+                                multiplyHtml += `💡 点击"查看仓位"在 Jupiter 官网查看完整仓位信息`;
+                                multiplyHtml += `</div>`;
+                            }
+                            
+                            multiplyHtml += `</div>`;
+                        });
+                        
+                        document.getElementById('jupiterPositions').innerHTML += multiplyHtml;
+                    }
+
+                    if (!positions.jupSOL && !positions.JLP && !positions.JUP && multiply.length === 0) {
+                        document.getElementById('jupiterPositions').innerHTML = '<p style="color:#9ca3af;padding:10px;">未发现 Jupiter 仓位</p>';
+                    }
+
+                    log(`Jupiter: 总价值 $${totalValue}`, 'success');
+                } else {
+                    document.getElementById('jupiterStatus').className = 'status status-error';
+                    document.getElementById('jupiterStatus').textContent = `❌ 错误: ${data.error}`;
+                    log(`Jupiter 查询失败: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                document.getElementById('jupiterStatus').className = 'status status-error';
+                document.getElementById('jupiterStatus').textContent = `❌ 请求失败: ${e.message}`;
+                log(`请求异常: ${e.message}`, 'error');
+            }
+        }
+
+        async function queryAll() {
+            const btn = document.getElementById('queryBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ 查询中...';
+
+            document.getElementById('summaryCards').style.display = 'grid';
+            log('开始查询所有协议...');
+
+            await querySolBalance();
+            await queryKamino();
+            await queryJupiter();
+
+            // 计算总价值
+            const solBalance = parseFloat(document.getElementById('solBalance').textContent) || 0;
+            const kaminoValue = parseFloat(document.getElementById('kaminoValue').textContent.replace(/[$,]/g, '')) || 0;
+            const jupiterValue = parseFloat(document.getElementById('jupiterValue').textContent.replace(/[$,]/g, '')) || 0;
+            const total = (solBalance * 180) + kaminoValue + jupiterValue;
+            document.getElementById('totalValue').textContent = `$${total.toLocaleString(undefined, {maximumFractionDigits: 2})}`;
+
+            log('查询完成!', 'success');
+            btn.disabled = false;
+            btn.textContent = '🔍 查询所有协议';
+        }
+    </script>
+</body>
+</html>

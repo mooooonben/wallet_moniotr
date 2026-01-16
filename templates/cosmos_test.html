@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmos 生态资产监控测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1b23;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #b490ff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .network-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .network-tab {
+            padding: 10px 20px;
+            border: 2px solid #3a3b45;
+            border-radius: 8px;
+            background: transparent;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .network-tab:hover {
+            border-color: #b490ff;
+            color: #e0e0e0;
+        }
+
+        .network-tab.active {
+            background: #b490ff;
+            border-color: #b490ff;
+            color: #1a1b23;
+        }
+
+        .network-tab.osmosis.active {
+            background: #b490ff;
+            border-color: #b490ff;
+        }
+
+        .network-tab.dydx.active {
+            background: #6966ff;
+            border-color: #6966ff;
+        }
+
+        .input-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #3a3b45;
+            border-radius: 8px;
+            background: #1a1b23;
+            color: #e0e0e0;
+            font-size: 1rem;
+            font-family: monospace;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #b490ff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #b490ff;
+            color: #1a1b23;
+        }
+
+        .btn-secondary {
+            background: #3a3b45;
+            color: #e0e0e0;
+        }
+
+        .btn-dydx {
+            background: #6966ff;
+            color: white;
+        }
+
+        .results-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .results-header h2 {
+            color: #b490ff;
+            font-size: 1.2rem;
+        }
+
+        .loading {
+            display: none;
+            color: #b490ff;
+            font-style: italic;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .result-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .result-card {
+            background: #1a1b23;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #3a3b45;
+        }
+
+        .result-card.highlight {
+            border-color: #b490ff;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .card-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-native {
+            background: #2d5a3d;
+            color: #4ade80;
+        }
+
+        .badge-ibc {
+            background: #3d3d5a;
+            color: #a78bfa;
+        }
+
+        .badge-factory {
+            background: #5a3d3d;
+            color: #f87171;
+        }
+
+        .badge-lp {
+            background: #3d5a5a;
+            color: #5eead4;
+        }
+
+        .card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-usd {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .card-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #3a3b45;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .summary-section {
+            background: linear-gradient(135deg, #2a2b35 0%, #1a1b23 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #3a3b45;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #b490ff;
+        }
+
+        .summary-value.positive {
+            color: #4ade80;
+        }
+
+        .summary-value.negative {
+            color: #f87171;
+        }
+
+        .staking-section {
+            margin-top: 20px;
+        }
+
+        .staking-header {
+            color: #b490ff;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .delegation-item {
+            background: #1a1b23;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #3a3b45;
+        }
+
+        .delegation-validator {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #9ca3af;
+            word-break: break-all;
+        }
+
+        .delegation-amount {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-top: 5px;
+        }
+
+        /* dYdX 仓位样式 */
+        .position-card {
+            background: #1a1b23;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #3a3b45;
+            margin-bottom: 10px;
+        }
+
+        .position-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .position-market {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .position-side {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .side-long {
+            background: #2d5a3d;
+            color: #4ade80;
+        }
+
+        .side-short {
+            background: #5a2d2d;
+            color: #f87171;
+        }
+
+        .position-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .position-stat {
+            text-align: center;
+        }
+
+        .position-stat-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+
+        .position-stat-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .error-message {
+            background: #5a2d2d;
+            border: 1px solid #f87171;
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .test-addresses {
+            margin-top: 10px;
+            padding: 10px;
+            background: #1a1b23;
+            border-radius: 8px;
+        }
+
+        .test-addresses-title {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .test-address {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+        }
+
+        .test-address code {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #b490ff;
+            background: #2a2b35;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .test-address code:hover {
+            background: #3a3b45;
+        }
+
+        .test-address-label {
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+
+        .json-output {
+            background: #1a1b23;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow: auto;
+        }
+
+        .json-output pre {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .toggle-json {
+            background: transparent;
+            border: 1px solid #3a3b45;
+            color: #9ca3af;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .toggle-json:hover {
+            border-color: #b490ff;
+            color: #e0e0e0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                min-width: 100%;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cosmos 生态资产监控</h1>
+        <p class="subtitle">支持 Osmosis、dYdX 等 Cosmos SDK 链的资产查询</p>
+
+        <!-- 网络选择 -->
+        <div class="network-tabs">
+            <button class="network-tab osmosis active" onclick="switchNetwork('osmosis')">Osmosis</button>
+            <button class="network-tab dydx" onclick="switchNetwork('dydx')">dYdX</button>
+            <button class="network-tab" onclick="switchNetwork('auto')">自动识别</button>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="address">钱包地址</label>
+                    <input type="text" id="address" placeholder="osmo1... / dydx1...">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="queryBalance()" id="btn-balance">查询余额</button>
+                    <button class="btn btn-secondary" onclick="queryStaking()">查询质押</button>
+                    <button class="btn btn-secondary" onclick="queryAll()">查询全部</button>
+                    <button class="btn btn-dydx" onclick="queryDydxPositions()" id="btn-dydx">dYdX 仓位</button>
+                </div>
+            </div>
+
+            <!-- 测试地址 -->
+            <div class="test-addresses">
+                <div class="test-addresses-title">测试地址 (点击复制):</div>
+                <div class="test-address">
+                    <code onclick="useAddress('osmo1jkdrxkcmddrt8p8z4svt3juadlvrz7gnew2mg0')">osmo1jkdrxkcmddrt8p8z4svt3juadlvrz7gnew2mg0</code>
+                    <span class="test-address-label">Osmosis 测试地址</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载状态 -->
+        <div class="loading" id="loading">正在查询，请稍候...</div>
+
+        <!-- 错误信息 -->
+        <div class="error-message" id="error" style="display: none;"></div>
+
+        <!-- 摘要信息 -->
+        <div class="summary-section" id="summary" style="display: none;">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">网络</div>
+                    <div class="summary-value" id="summary-network">-</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">代币数量</div>
+                    <div class="summary-value" id="summary-tokens">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">总价值 (USD)</div>
+                    <div class="summary-value" id="summary-value">$0.00</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">质押中</div>
+                    <div class="summary-value" id="summary-staked">$0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 余额结果 -->
+        <div class="results-section" id="balance-results" style="display: none;">
+            <div class="results-header">
+                <h2>代币余额</h2>
+                <button class="toggle-json" onclick="toggleJson('balance')">显示 JSON</button>
+            </div>
+            <div class="result-cards" id="balance-cards"></div>
+            <div class="json-output" id="balance-json" style="display: none;">
+                <pre id="balance-json-content"></pre>
+            </div>
+        </div>
+
+        <!-- 质押结果 -->
+        <div class="results-section" id="staking-results" style="display: none;">
+            <div class="results-header">
+                <h2>质押信息</h2>
+                <button class="toggle-json" onclick="toggleJson('staking')">显示 JSON</button>
+            </div>
+            <div id="staking-content"></div>
+            <div class="json-output" id="staking-json" style="display: none;">
+                <pre id="staking-json-content"></pre>
+            </div>
+        </div>
+
+        <!-- dYdX 仓位结果 -->
+        <div class="results-section" id="dydx-results" style="display: none;">
+            <div class="results-header">
+                <h2>dYdX 永续合约仓位</h2>
+                <button class="toggle-json" onclick="toggleJson('dydx')">显示 JSON</button>
+            </div>
+            <div id="dydx-content"></div>
+            <div class="json-output" id="dydx-json" style="display: none;">
+                <pre id="dydx-json-content"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentNetwork = 'osmosis';
+        let lastBalanceResult = null;
+        let lastStakingResult = null;
+        let lastDydxResult = null;
+
+        function switchNetwork(network) {
+            currentNetwork = network;
+            document.querySelectorAll('.network-tab').forEach(tab => tab.classList.remove('active'));
+            if (network === 'osmosis') {
+                document.querySelector('.network-tab.osmosis').classList.add('active');
+            } else if (network === 'dydx') {
+                document.querySelector('.network-tab.dydx').classList.add('active');
+            } else {
+                document.querySelectorAll('.network-tab')[2].classList.add('active');
+            }
+
+            // 更新按钮颜色
+            const btnPrimary = document.getElementById('btn-balance');
+            if (network === 'dydx') {
+                btnPrimary.style.background = '#6966ff';
+            } else {
+                btnPrimary.style.background = '#b490ff';
+            }
+        }
+
+        function useAddress(addr) {
+            document.getElementById('address').value = addr;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            if (message) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        }
+
+        function toggleJson(section) {
+            const jsonDiv = document.getElementById(`${section}-json`);
+            const btn = jsonDiv.previousElementSibling.querySelector('.toggle-json') ||
+                        jsonDiv.parentElement.querySelector('.toggle-json');
+            if (jsonDiv.style.display === 'none') {
+                jsonDiv.style.display = 'block';
+                btn.textContent = '隐藏 JSON';
+            } else {
+                jsonDiv.style.display = 'none';
+                btn.textContent = '显示 JSON';
+            }
+        }
+
+        function formatNumber(num, decimals = 4) {
+            if (num === undefined || num === null) return '0';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return parseFloat(num).toFixed(decimals);
+        }
+
+        function formatUsd(num) {
+            if (num === undefined || num === null || num === 0) return '$0.00';
+            return '$' + formatNumber(num, 2);
+        }
+
+        function getBadgeClass(token) {
+            if (token.is_factory) return 'badge-factory';
+            if (token.is_lp) return 'badge-lp';
+            if (token.denom && token.denom.startsWith('ibc/')) return 'badge-ibc';
+            return 'badge-native';
+        }
+
+        function getBadgeText(token) {
+            if (token.is_factory) return 'Factory';
+            if (token.is_lp) return 'LP';
+            if (token.denom && token.denom.startsWith('ibc/')) return 'IBC';
+            return 'Native';
+        }
+
+        async function queryBalance() {
+            const address = document.getElementById('address').value.trim();
+            if (!address) {
+                showError('请输入钱包地址');
+                return;
+            }
+
+            showError(null);
+            showLoading(true);
+
+            try {
+                const response = await fetch('/api/cosmos/balance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        address,
+                        network: currentNetwork === 'auto' ? null : currentNetwork
+                    })
+                });
+
+                const data = await response.json();
+                lastBalanceResult = data;
+
+                if (!data.success) {
+                    showError(data.error || '查询失败');
+                    return;
+                }
+
+                displayBalanceResults(data);
+            } catch (error) {
+                showError('请求失败: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayBalanceResults(data) {
+            // 显示摘要
+            document.getElementById('summary').style.display = 'block';
+            document.getElementById('summary-network').textContent = (data.network || 'unknown').toUpperCase();
+            document.getElementById('summary-tokens').textContent = data.balance_count || 0;
+            document.getElementById('summary-value').textContent = formatUsd(data.total_value_usd);
+
+            // 显示余额卡片
+            const cardsContainer = document.getElementById('balance-cards');
+            cardsContainer.innerHTML = '';
+
+            const balances = data.balances || {};
+            const sortedTokens = Object.entries(balances).sort((a, b) => {
+                // 按价值排序，无价值的按数量排序
+                const valueA = a[1].value_usd || 0;
+                const valueB = b[1].value_usd || 0;
+                if (valueA !== valueB) return valueB - valueA;
+                return b[1].amount - a[1].amount;
+            });
+
+            if (sortedTokens.length === 0) {
+                cardsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>该地址没有代币余额</p></div>';
+            } else {
+                sortedTokens.forEach(([symbol, token]) => {
+                    const card = document.createElement('div');
+                    card.className = 'result-card' + (token.symbol === 'OSMO' || token.symbol === 'DYDX' ? ' highlight' : '');
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <span class="card-title">${token.symbol}</span>
+                            <span class="card-badge ${getBadgeClass(token)}">${getBadgeText(token)}</span>
+                        </div>
+                        <div class="card-value">${formatNumber(token.amount)}</div>
+                        <div class="card-usd">${formatUsd(token.value_usd)}</div>
+                        <div class="card-details">
+                            <div class="detail-row">
+                                <span>名称</span>
+                                <span>${token.name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span>精度</span>
+                                <span>${token.decimals}</span>
+                            </div>
+                            ${token.price_usd > 0 ? `
+                            <div class="detail-row">
+                                <span>价格</span>
+                                <span>${formatUsd(token.price_usd)}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    cardsContainer.appendChild(card);
+                });
+            }
+
+            document.getElementById('balance-results').style.display = 'block';
+            document.getElementById('balance-json-content').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function queryStaking() {
+            const address = document.getElementById('address').value.trim();
+            if (!address) {
+                showError('请输入钱包地址');
+                return;
+            }
+
+            showError(null);
+            showLoading(true);
+
+            try {
+                const response = await fetch('/api/cosmos/staking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        address,
+                        network: currentNetwork === 'auto' ? null : currentNetwork
+                    })
+                });
+
+                const data = await response.json();
+                lastStakingResult = data;
+
+                if (!data.success) {
+                    showError(data.error || '查询失败');
+                    return;
+                }
+
+                displayStakingResults(data);
+            } catch (error) {
+                showError('请求失败: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayStakingResults(data) {
+            const container = document.getElementById('staking-content');
+            container.innerHTML = '';
+
+            const staking = data.staking || {};
+            const delegations = staking.delegations || [];
+
+            // 更新摘要中的质押金额
+            document.getElementById('summary-staked').textContent = formatUsd(staking.total_staked_usd);
+
+            if (delegations.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔓</div><p>该地址没有质押</p></div>';
+            } else {
+                // 显示总质押
+                const summaryHtml = `
+                    <div class="summary-grid" style="margin-bottom: 20px;">
+                        <div class="summary-item">
+                            <div class="summary-label">总质押</div>
+                            <div class="summary-value">${formatNumber(staking.total_staked)} ${delegations[0]?.asset || ''}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">质押价值</div>
+                            <div class="summary-value">${formatUsd(staking.total_staked_usd)}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">待领取奖励</div>
+                            <div class="summary-value positive">${formatNumber(staking.total_rewards)} ${delegations[0]?.asset || ''}</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">奖励价值</div>
+                            <div class="summary-value positive">${formatUsd(staking.total_rewards_usd)}</div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML = summaryHtml;
+
+                // 显示各验证人质押
+                delegations.forEach(d => {
+                    const delegationDiv = document.createElement('div');
+                    delegationDiv.className = 'delegation-item';
+                    delegationDiv.innerHTML = `
+                        <div class="delegation-amount">${formatNumber(d.amount)} ${d.asset}</div>
+                        <div class="delegation-validator">验证人: ${d.validator_name}</div>
+                        <div style="color: #9ca3af; font-size: 0.85rem; margin-top: 5px;">价值: ${formatUsd(d.value_usd)}</div>
+                    `;
+                    container.appendChild(delegationDiv);
+                });
+            }
+
+            document.getElementById('staking-results').style.display = 'block';
+            document.getElementById('staking-json-content').textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function queryAll() {
+            const address = document.getElementById('address').value.trim();
+            if (!address) {
+                showError('请输入钱包地址');
+                return;
+            }
+
+            showError(null);
+            showLoading(true);
+
+            try {
+                const response = await fetch('/api/cosmos/all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        address,
+                        network: currentNetwork === 'auto' ? null : currentNetwork
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    showError(data.error || '查询失败');
+                    return;
+                }
+
+                // 显示余额
+                displayBalanceResults(data);
+
+                // 显示质押
+                if (data.staking) {
+                    displayStakingResults({ success: true, staking: data.staking });
+                }
+
+            } catch (error) {
+                showError('请求失败: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function queryDydxPositions() {
+            const address = document.getElementById('address').value.trim();
+            if (!address) {
+                showError('请输入钱包地址');
+                return;
+            }
+
+            if (!address.startsWith('dydx1')) {
+                showError('dYdX 仓位查询需要 dydx1 开头的地址');
+                return;
+            }
+
+            showError(null);
+            showLoading(true);
+
+            try {
+                const response = await fetch('/api/dydx/positions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address })
+                });
+
+                const data = await response.json();
+                lastDydxResult = data;
+
+                if (!data.success) {
+                    showError(data.error || '查询失败');
+                    return;
+                }
+
+                displayDydxResults(data);
+            } catch (error) {
+                showError('请求失败: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayDydxResults(data) {
+            const container = document.getElementById('dydx-content');
+            container.innerHTML = '';
+
+            const subaccounts = data.subaccounts || [];
+
+            // 显示摘要
+            const summaryHtml = `
+                <div class="summary-grid" style="margin-bottom: 20px;">
+                    <div class="summary-item">
+                        <div class="summary-label">总权益</div>
+                        <div class="summary-value">${formatUsd(data.total_equity_usd)}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">未实现盈亏</div>
+                        <div class="summary-value ${data.total_pnl_usd >= 0 ? 'positive' : 'negative'}">${formatUsd(data.total_pnl_usd)}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">活跃仓位</div>
+                        <div class="summary-value">${data.total_positions}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">子账户数</div>
+                        <div class="summary-value">${subaccounts.length}</div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = summaryHtml;
+
+            if (subaccounts.length === 0) {
+                container.innerHTML += '<div class="empty-state"><div class="empty-state-icon">📊</div><p>该地址没有 dYdX 仓位</p></div>';
+            } else {
+                subaccounts.forEach(sa => {
+                    const saDiv = document.createElement('div');
+                    saDiv.style.marginBottom = '20px';
+
+                    let positionsHtml = '';
+                    const positions = sa.positions || [];
+
+                    if (positions.length === 0) {
+                        positionsHtml = '<div style="color: #9ca3af; padding: 10px;">无活跃仓位</div>';
+                    } else {
+                        positions.forEach(pos => {
+                            const isLong = pos.side === 'LONG';
+                            positionsHtml += `
+                                <div class="position-card">
+                                    <div class="position-header">
+                                        <span class="position-market">${pos.market}</span>
+                                        <span class="position-side ${isLong ? 'side-long' : 'side-short'}">${pos.side}</span>
+                                    </div>
+                                    <div class="position-details">
+                                        <div class="position-stat">
+                                            <div class="position-stat-label">仓位大小</div>
+                                            <div class="position-stat-value">${formatNumber(pos.size)}</div>
+                                        </div>
+                                        <div class="position-stat">
+                                            <div class="position-stat-label">开仓均价</div>
+                                            <div class="position-stat-value">${formatUsd(pos.entry_price)}</div>
+                                        </div>
+                                        <div class="position-stat">
+                                            <div class="position-stat-label">未实现盈亏</div>
+                                            <div class="position-stat-value ${pos.unrealized_pnl >= 0 ? 'positive' : 'negative'}">${formatUsd(pos.unrealized_pnl)}</div>
+                                        </div>
+                                        <div class="position-stat">
+                                            <div class="position-stat-label">杠杆</div>
+                                            <div class="position-stat-value">${pos.leverage}x</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    saDiv.innerHTML = `
+                        <h3 style="color: #b490ff; margin-bottom: 10px;">子账户 #${sa.subaccount_number}</h3>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+                            <div class="result-card">
+                                <div class="card-title">权益</div>
+                                <div class="card-value">${formatUsd(sa.equity_usd)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="card-title">可用保证金</div>
+                                <div class="card-value">${formatUsd(sa.free_collateral_usd)}</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="card-title">未实现盈亏</div>
+                                <div class="card-value ${sa.total_unrealized_pnl >= 0 ? 'positive' : 'negative'}">${formatUsd(sa.total_unrealized_pnl)}</div>
+                            </div>
+                        </div>
+                        ${positionsHtml}
+                    `;
+                    container.appendChild(saDiv);
+                });
+            }
+
+            document.getElementById('dydx-results').style.display = 'block';
+            document.getElementById('dydx-json-content').textContent = JSON.stringify(data, null, 2);
+        }
+
+        // 回车键触发查询
+        document.getElementById('address').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                queryAll();
+            }
+        });
+    </script>
+</body>
+</html>

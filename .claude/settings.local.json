@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(python3:*)",
+      "Bash(source:*)",
+      "WebSearch",
+      "WebFetch(domain:dev.jup.ag)",
+      "Bash(__NEW_LINE_6009ba321f32f215__ echo \"\")",
+      "Bash(__NEW_LINE_5902ecbe6457dd2d__ echo \"\")",
+      "WebFetch(domain:kamino.com)",
+      "Bash(lsof:*)",
+      "Bash(kill:*)",
+      "Bash(pkill:*)",
+      "Bash(python test_jupiter_fix.py:*)"
+    ]
+  }
+}

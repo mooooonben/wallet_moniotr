@@ -1,0 +1,56 @@
+{
+  "apt_rpc": {
+    "description": "APT链RPC节点请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Aptos RPC"
+  },
+  "coingecko_api": {
+    "description": "CoinGecko价格API请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "CoinGecko API"
+  },
+  "cosmos_api": {
+    "description": "Cosmos生态(Osmosis/dYdX等)LCD API请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Cosmos LCD API"
+  },
+  "eth_rpc": {
+    "description": "ETH链RPC节点请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Ethereum RPC"
+  },
+  "etherscan_api": {
+    "description": "Etherscan API请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Etherscan API"
+  },
+  "external_api": {
+    "description": "其他外部API的通用限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "其他外部API"
+  },
+  "jupiter_api": {
+    "description": "Jupiter API请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Jupiter API"
+  },
+  "kamino_api": {
+    "description": "Kamino Finance API请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Kamino API"
+  },
+  "sol_rpc": {
+    "description": "SOL链RPC节点请求限制",
+    "enabled": true,
+    "min_interval": 0.5,
+    "name": "Solana RPC"
+  }
+}

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamino 借贷仓位查询</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1b23;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #14F195;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #3a3b45;
+            border-radius: 8px;
+            background: #1a1b23;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            font-family: monospace;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #14F195;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #14F195;
+            color: #1a1b23;
+        }
+
+        .btn-secondary {
+            background: #3a3b45;
+            color: #e0e0e0;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-card .label {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .value-positive {
+            color: #14F195;
+        }
+
+        .value-negative {
+            color: #ef4444;
+        }
+
+        .value-neutral {
+            color: #9ca3af;
+        }
+
+        .obligations-section {
+            background: #2a2b35;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: #14F195;
+            font-weight: 600;
+        }
+
+        .obligation-card {
+            background: #3a3b45;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #4a4b55;
+        }
+
+        .obligation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #4a4b55;
+        }
+
+        .obligation-id {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .health-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .health-good {
+            background: rgba(20, 241, 149, 0.2);
+            color: #14F195;
+        }
+
+        .health-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+        }
+
+        .health-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .obligation-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #2a2b35;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .assets-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .assets-column h4 {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .deposits-title {
+            color: #14F195;
+        }
+
+        .borrows-title {
+            color: #ef4444;
+        }
+
+        .asset-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .asset-table th,
+        .asset-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #4a4b55;
+        }
+
+        .asset-table th {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .asset-table td {
+            font-size: 0.9rem;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .status-loading {
+            background: #3a3b45;
+            color: #9ca3af;
+        }
+
+        .status-success {
+            background: rgba(20, 241, 149, 0.1);
+            color: #14F195;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .json-output {
+            background: #1a1b23;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .api-hint {
+            background: #3a3b45;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .api-hint code {
+            background: #1a1b23;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #14F195;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .assets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Kamino 借贷仓位查询</h1>
+        <div class="subtitle">使用 Kamino 官方 API 查询借贷仓位数据</div>
+
+        <div class="input-section">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Solana 钱包地址</label>
+                    <input type="text" id="walletAddress" placeholder="输入 Solana 地址...">
+                </div>
+                <div class="input-group" style="max-width: 250px;">
+                    <label>选择市场</label>
+                    <select id="marketSelect">
+                        <option value="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF">Main Market</option>
+                        <option value="DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek">JLP Market</option>
+                        <option value="ByXB2jAfiVixC7ysNh8HMfonidealNmay1vJ1vJ5yjCn">Altcoin Market</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="queryBtn" onclick="queryObligations()">🔍 查询仓位</button>
+                <button class="btn btn-secondary" onclick="clearResults()">🗑️ 清空</button>
+            </div>
+
+            <div class="api-hint">
+                <strong>API 端点:</strong><br>
+                <code>POST /api/kamino/user-obligations</code> - 查询用户所有借贷仓位<br>
+                <code>POST /api/kamino/obligation-details</code> - 查询特定仓位详情<br>
+                <code>POST /api/kamino/obligation-pnl</code> - 查询仓位盈亏
+            </div>
+        </div>
+
+        <!-- 状态显示 -->
+        <div class="status status-loading" id="statusMessage">等待查询...</div>
+
+        <!-- 汇总卡片 -->
+        <div class="summary-cards" id="summaryCards" style="display:none;">
+            <div class="summary-card">
+                <div class="label">总存款</div>
+                <div class="value value-positive" id="totalDeposits">$0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总借款</div>
+                <div class="value value-negative" id="totalBorrows">$0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">净值</div>
+                <div class="value value-neutral" id="netWorth">$0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">仓位数量</div>
+                <div class="value value-neutral" id="positionCount">0</div>
+            </div>
+        </div>
+
+        <!-- 借贷仓位列表 -->
+        <div class="obligations-section" id="obligationsSection" style="display:none;">
+            <div class="section-header">
+                <h3 class="section-title">📊 借贷仓位</h3>
+            </div>
+            <div id="obligationsList"></div>
+        </div>
+
+        <!-- 原始 JSON 响应 -->
+        <div class="obligations-section">
+            <div class="section-header">
+                <h3 class="section-title">📋 原始响应数据</h3>
+            </div>
+            <div class="json-output" id="jsonOutput">-</div>
+        </div>
+    </div>
+
+    <script>
+        function getAddress() {
+            return document.getElementById('walletAddress').value.trim();
+        }
+
+        function getMarket() {
+            return document.getElementById('marketSelect').value;
+        }
+
+        function clearResults() {
+            document.getElementById('statusMessage').className = 'status status-loading';
+            document.getElementById('statusMessage').textContent = '等待查询...';
+            document.getElementById('summaryCards').style.display = 'none';
+            document.getElementById('obligationsSection').style.display = 'none';
+            document.getElementById('obligationsList').innerHTML = '';
+            document.getElementById('jsonOutput').textContent = '-';
+        }
+
+        function formatNumber(num, decimals = 2) {
+            if (num === null || num === undefined) return '0';
+            return parseFloat(num).toLocaleString(undefined, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function getHealthColor(ltv) {
+            if (ltv < 50) return 'health-good';
+            if (ltv < 70) return 'health-medium';
+            return 'health-danger';
+        }
+
+        function renderObligation(obligation) {
+            const deposits = obligation.deposits || [];
+            const borrows = obligation.borrows || [];
+
+            let totalDepositValue = 0;
+            let totalBorrowValue = 0;
+
+            deposits.forEach(d => {
+                totalDepositValue += parseFloat(d.marketValueRefreshed || 0);
+            });
+
+            borrows.forEach(b => {
+                totalBorrowValue += parseFloat(b.marketValueRefreshed || 0);
+            });
+
+            const netWorth = totalDepositValue - totalBorrowValue;
+            const ltv = totalDepositValue > 0 ? (totalBorrowValue / totalDepositValue * 100) : 0;
+            const healthFactor = totalBorrowValue > 0 ? (totalDepositValue / totalBorrowValue) : 999;
+
+            const obligationId = obligation.obligationAddress || 'Unknown';
+            const obligationShort = obligationId.slice(0, 8) + '...' + obligationId.slice(-8);
+
+            let html = `
+                <div class="obligation-card">
+                    <div class="obligation-header">
+                        <div>
+                            <div style="font-weight:600;margin-bottom:5px;">仓位 ID</div>
+                            <div class="obligation-id">${obligationShort}</div>
+                        </div>
+                        <div class="health-badge ${getHealthColor(ltv)}">
+                            ${ltv < 50 ? '安全' : ltv < 70 ? '中等风险' : '高风险'}
+                        </div>
+                    </div>
+
+                    <div class="obligation-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">健康因子</div>
+                            <div class="stat-value value-positive">${healthFactor > 100 ? '∞' : formatNumber(healthFactor, 2)}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">LTV</div>
+                            <div class="stat-value">${formatNumber(ltv, 2)}%</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">净值</div>
+                            <div class="stat-value value-positive">$${formatNumber(netWorth)}</div>
+                        </div>
+                    </div>
+
+                    <div class="assets-grid">
+                        <div>
+                            <h4 class="deposits-title">📥 存款/抵押品</h4>
+                            ${deposits.length > 0 ? `
+                                <table class="asset-table">
+                                    <thead>
+                                        <tr>
+                                            <th>资产</th>
+                                            <th>数量</th>
+                                            <th>价格</th>
+                                            <th>价值</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${deposits.map(d => `
+                                            <tr>
+                                                <td><strong>${d.mintSymbol || 'Unknown'}</strong></td>
+                                                <td>${formatNumber(d.amount, 4)}</td>
+                                                <td style="color:#9ca3af;font-size:0.85rem;">$${formatNumber(d.price, 2)}</td>
+                                                <td class="value-positive">$${formatNumber(d.marketValueRefreshed)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<p style="color:#9ca3af;padding:10px 0;">暂无存款</p>'}
+                        </div>
+
+                        <div>
+                            <h4 class="borrows-title">📤 借款</h4>
+                            ${borrows.length > 0 ? `
+                                <table class="asset-table">
+                                    <thead>
+                                        <tr>
+                                            <th>资产</th>
+                                            <th>数量</th>
+                                            <th>价格</th>
+                                            <th>价值</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${borrows.map(b => `
+                                            <tr>
+                                                <td><strong>${b.mintSymbol || 'Unknown'}</strong></td>
+                                                <td>${formatNumber(b.amount, 4)}</td>
+                                                <td style="color:#9ca3af;font-size:0.85rem;">$${formatNumber(b.price, 2)}</td>
+                                                <td class="value-negative">$${formatNumber(b.marketValueRefreshed)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            ` : '<p style="color:#9ca3af;padding:10px 0;">暂无借款</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        async function queryObligations() {
+            const address = getAddress();
+            const market = getMarket();
+
+            if (!address) {
+                alert('请输入钱包地址');
+                return;
+            }
+
+            const btn = document.getElementById('queryBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ 查询中...';
+
+            document.getElementById('statusMessage').className = 'status status-loading';
+            document.getElementById('statusMessage').textContent = '正在查询 Kamino API...';
+
+            try {
+                const res = await fetch('/api/kamino/user-obligations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, marketPubkey: market })
+                });
+
+                const result = await res.json();
+                document.getElementById('jsonOutput').textContent = JSON.stringify(result, null, 2);
+
+                if (result.success) {
+                    const data = result.data || [];
+
+                    if (data.length === 0) {
+                        document.getElementById('statusMessage').className = 'status status-success';
+                        document.getElementById('statusMessage').textContent = '✅ 查询成功，但未发现借贷仓位';
+                        document.getElementById('obligationsSection').style.display = 'block';
+                        document.getElementById('obligationsList').innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <div>该地址在所选市场中没有借贷仓位</div>
+                            </div>
+                        `;
+                    } else {
+                        document.getElementById('statusMessage').className = 'status status-success';
+                        document.getElementById('statusMessage').textContent = `✅ 查询成功，找到 ${data.length} 个借贷仓位`;
+
+                        // 计算汇总数据
+                        let totalDeposits = 0;
+                        let totalBorrows = 0;
+
+                        data.forEach(obligation => {
+                            (obligation.deposits || []).forEach(d => {
+                                totalDeposits += parseFloat(d.marketValueRefreshed || 0);
+                            });
+                            (obligation.borrows || []).forEach(b => {
+                                totalBorrows += parseFloat(b.marketValueRefreshed || 0);
+                            });
+                        });
+
+                        const netWorth = totalDeposits - totalBorrows;
+
+                        // 更新汇总卡片
+                        document.getElementById('totalDeposits').textContent = '$' + formatNumber(totalDeposits);
+                        document.getElementById('totalBorrows').textContent = '$' + formatNumber(totalBorrows);
+                        document.getElementById('netWorth').textContent = '$' + formatNumber(netWorth);
+                        document.getElementById('positionCount').textContent = data.length;
+                        document.getElementById('summaryCards').style.display = 'grid';
+
+                        // 渲染借贷仓位
+                        const obligationsHtml = data.map(obligation => renderObligation(obligation)).join('');
+                        document.getElementById('obligationsList').innerHTML = obligationsHtml;
+                        document.getElementById('obligationsSection').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('statusMessage').className = 'status status-error';
+                    document.getElementById('statusMessage').textContent = `❌ 错误: ${result.error || '查询失败'}`;
+                }
+            } catch (e) {
+                document.getElementById('statusMessage').className = 'status status-error';
+                document.getElementById('statusMessage').textContent = `❌ 请求失败: ${e.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 查询仓位';
+            }
+        }
+    </script>
+</body>
+</html>
